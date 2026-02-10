@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Blue Brain Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f5f7fb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 720px;
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .08);
+      animation: fadeUp .5s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1,
+    h2,
+    h4 {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: .5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eaf0ff;
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+      margin-top: 1rem;
+    }
+
+    .choice-btn {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid #e5e7eb;
+      background: white;
+      font-weight: 600;
+      text-align: left;
+      transition: .2s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .choice-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      margin-top: 1rem;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .success {
+      background: #ecfdf5;
+      color: var(--success);
+    }
+
+    .error {
+      background: #fef2f2;
+      color: var(--error);
+    }
+
+    .correct-fill {
+      background: var(--primary);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.2rem;
+    }
+
+    li {
+      margin-bottom: .6rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1.8rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- INTRO -->
+  <div id="intro" class="card center">
+    <span class="badge">English Grammar</span>
+    <h1>Blue Brain Quiz</h1>
+    <p class="subtitle">Master the <strong>Present Perfect</strong> with confidence</p>
+    <button id="start-btn" class="btn-primary">Start Quiz</button>
+  </div>
+
+  <!-- TIPS -->
+  <div id="tips" class="card hidden">
+    <h2>Present Perfect – Guide</h2>
+    <ul>
+      <li><strong>Form:</strong> have / has + past participle</li>
+      <li>Used for experience, results, unfinished time</li>
+      <li>No specific past time</li>
+      <li>Only one correct answer per question</li>
+    </ul>
+    <button id="continue-btn" class="btn-primary">Continue</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-container" class="card hidden">
+    <span class="badge">Question</span>
+    <h4 id="question-title"></h4>
+    <p id="question-translation" class="subtitle"></p>
+
+    <div id="choices" class="choices"></div>
+    <div id="result"></div>
+
+    <button id="next-btn" class="btn-primary hidden">Next</button>
+  </div>
+
+  <script>
+
+    const allQuestionsPresentPerfect = [
+      {
+        question: "Tell me about yourself. I have ___ with my education.",
+        translation: "Parlez-moi de vous. J’ai commencé par ma formation.",
+        choices: ["begin", "began", "begun", "beginning"],
+        answer: 2
+      },
+      {
+        question: "Why do you want this job? I have ___ this position fits my skills.",
+        translation: "Pourquoi voulez-vous ce poste ? J’ai pensé que ce poste correspondait à mes compétences.",
+        choices: ["think", "thought", "thinking", "thinks"],
+        answer: 1
+      },
+      {
+        question: "What are your strengths? I have ___ quickly to new situations.",
+        translation: "Quels sont vos points forts ? Je me suis adapté rapidement.",
+        choices: ["adapt", "adapted", "adapting", "adapts"],
+        answer: 1
+      },
+      {
+        question: "What is your weakness? I have sometimes ___ too much attention to details.",
+        translation: "Quelle est votre faiblesse ? J’ai parfois accordé trop d’attention aux détails.",
+        choices: ["pay", "paid", "paying", "pays"],
+        answer: 1
+      },
+      {
+        question: "Describe a challenge you faced. I have ___ a project with a tight deadline.",
+        translation: "Décrivez un défi. J’ai géré un projet avec un délai serré.",
+        choices: ["manage", "managed", "managing", "manages"],
+        answer: 1
+      },
+      {
+        question: "How have you improved your skills? I have ___ several training courses.",
+        translation: "Comment avez-vous amélioré vos compétences ? J’ai suivi plusieurs formations.",
+        choices: ["take", "taken", "taking", "took"],
+        answer: 1
+      },
+      {
+        question: "Have you worked in a team? Yes, I have ___ with international colleagues.",
+        translation: "Avez-vous travaillé en équipe ? Oui, j’ai collaboré avec des collègues internationaux.",
+        choices: ["collaborate", "collaborated", "collaborating", "collaborates"],
+        answer: 1
+      },
+      {
+        question: "What tools have you used? I have ___ Excel and Python extensively.",
+        translation: "Quels outils avez-vous utilisés ? J’ai beaucoup utilisé Excel et Python.",
+        choices: ["use", "used", "using", "uses"],
+        answer: 1
+      },
+      {
+        question: "Have you met deadlines? Yes, I have always ___ tasks on time.",
+        translation: "Avez-vous respecté les délais ? Oui, j’ai toujours livré les tâches à temps.",
+        choices: ["deliver", "delivered", "delivering", "delivers"],
+        answer: 1
+      },
+      {
+        question: "How have you handled pressure? I have ___ calm in difficult situations.",
+        translation: "Comment avez-vous géré la pression ? Je suis resté calme dans des situations difficiles.",
+        choices: ["stay", "stayed", "staying", "stays"],
+        answer: 1
+      },
+      {
+        question: "Have you solved complex problems? Yes, I have ___ effective solutions.",
+        translation: "Avez-vous résolu des problèmes complexes ? Oui, j’ai trouvé des solutions efficaces.",
+        choices: ["find", "found", "finding", "finds"],
+        answer: 1
+      },
+      {
+        question: "What achievements are you proud of? I have ___ several successful projects.",
+        translation: "De quels succès êtes-vous fier ? J’ai mené plusieurs projets réussis.",
+        choices: ["complete", "completed", "completing", "completes"],
+        answer: 1
+      },
+      {
+        question: "Have you learned new technologies? I have ___ cloud platforms recently.",
+        translation: "Avez-vous appris de nouvelles technologies ? J’ai appris des plateformes cloud récemment.",
+        choices: ["learn", "learned", "learning", "learns"],
+        answer: 1
+      },
+      {
+        question: "How have you communicated with clients? I have ___ clear reports.",
+        translation: "Comment avez-vous communiqué avec les clients ? J’ai rédigé des rapports clairs.",
+        choices: ["write", "written", "writing", "wrote"],
+        answer: 1
+      },
+      {
+        question: "Have you taken responsibility? Yes, I have ___ important decisions.",
+        translation: "Avez-vous pris des responsabilités ? Oui, j’ai pris des décisions importantes.",
+        choices: ["make", "made", "making", "makes"],
+        answer: 1
+      }
+    ];
+
+
+    let questions = [], currentQuestion = 0, score = 0;
+
+    const intro = document.getElementById("intro");
+    const tips = document.getElementById("tips");
+    const quiz = document.getElementById("quiz-container");
+    const title = document.getElementById("question-title");
+    const translation = document.getElementById("question-translation");
+    const choicesDiv = document.getElementById("choices");
+    const result = document.getElementById("result");
+    const nextBtn = document.getElementById("next-btn");
+
+    document.getElementById("start-btn").onclick = () => {
+      intro.classList.add("hidden");
+      tips.classList.remove("hidden");
+    };
+
+    document.getElementById("continue-btn").onclick = () => {
+      tips.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      questions = [...allQuestionsPresentPerfect].sort(() => Math.random() - 0.5);
+      showQuestion();
+    };
+
+    function speak(text) {
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      }
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      title.innerHTML = `Q${currentQuestion + 1}: ${q.question}`;
+      translation.textContent = q.translation;
+      choicesDiv.innerHTML = "";
+      result.innerHTML = "";
+      nextBtn.classList.add("hidden");
+
+      speak(q.question.replace("___", "blank"));
+
+      q.choices.forEach((c, i) => {
+        const btn = document.createElement("button");
+        btn.className = "btn btn-outline-primary choice-btn";
+        btn.textContent = c;
+        btn.onclick = () => handleAnswer(i);
+        choicesDiv.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(i) {
+      const q = questions[currentQuestion];
+      document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+      if (i === q.answer) score++;
+
+      result.innerHTML = i === q.answer
+        ? `<div class="alert alert-success">✅ Correct</div>`
+        : `<div class="alert alert-danger">❌ Correct answer: <strong>${q.choices[q.answer]}</strong></div>`;
+
+      title.innerHTML = `Q${currentQuestion + 1}: ${q.question.replace("___", `<span class="correct-fill">${q.choices[q.answer]}</span>`)}`;
+
+      speak(q.question.replace("___", q.choices[q.answer]));
+      nextBtn.classList.remove("hidden");
+    }
+
+    nextBtn.onclick = () => {
+      currentQuestion++;
+      currentQuestion < questions.length ? showQuestion() : showScore();
+    };
+
+    function showScore() {
+      quiz.innerHTML = `
+<h2>🎉 Well done!</h2>
+<p>You scored <strong>${score}</strong> / ${questions.length}</p>
+<button class="btn btn-outline-primary" onclick="location.reload()">Play again</button>
+`;
+    }
+
+  </script>
+
+</body>
+
+</html>
